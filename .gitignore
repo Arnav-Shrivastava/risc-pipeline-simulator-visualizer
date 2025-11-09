@@ -1,0 +1,31 @@
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary Files
+*.tmp
+*.bak
+*.log
+
+# Build Files (if you add build process later)
+node_modules/
+dist/
+build/
+
+# Personal Notes
+notes.txt
+TODO.txt
+
+# Project-specific files (not for public repo)
+PRESENTATION_SCRIPT.md
+GITHUB_REPO_GUIDE.md
+POSTER_GUIDE.md
+poster.html

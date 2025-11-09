@@ -1,0 +1,354 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISC Pipeline Simulator | Computer Architecture</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    RISC Pipeline Simulator
+                </h1>
+                <p class="subtitle">5-Stage Pipeline Visualization with Hazard Detection</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Control Panel -->
+            <section class="panel control-panel">
+                <h2 class="panel-title">Instructions</h2>
+                
+                <div class="instruction-input">
+                    <textarea id="instructionInput" 
+                              class="code-input" 
+                              placeholder="Enter RISC instructions (one per line)&#10;Example:&#10;ADD R1, R2, R3&#10;SUB R4, R1, R5&#10;MUL R6, R2, R3&#10;LOAD R7, R1, #100&#10;STORE R7, R2, #200&#10;AND R8, R3, R4&#10;OR R9, R5, R6&#10;MOV R10, R1&#10;CMP R1, R2&#10;BRANCH 8"
+                              rows="10"></textarea>
+                </div>
+
+                <div class="control-buttons">
+                    <button id="loadBtn" class="btn btn-primary">
+                        Load Instructions
+                    </button>
+                    <button id="stepBtn" class="btn btn-secondary" disabled>
+                        Step
+                    </button>
+                    <button id="runBtn" class="btn btn-success" disabled>
+                        Run
+                    </button>
+                    <button id="resetBtn" class="btn btn-danger" disabled>
+                        Reset
+                    </button>
+                    <button id="helpBtn" class="btn btn-info">
+                        Help
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Cycle</div>
+                        <div id="cycleCount" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Instructions</div>
+                        <div id="instrCount" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Stalls</div>
+                        <div id="stallCount" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">CPI</div>
+                        <div id="cpiValue" class="stat-value">-</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pipeline Visualization -->
+            <section class="panel pipeline-panel">
+                <h2 class="panel-title">Pipeline Stages</h2>
+                
+                <div class="pipeline-container">
+                    <div class="pipeline-stage" data-stage="IF">
+                        <div class="stage-header">
+                            <span class="stage-name">IF</span>
+                            <span class="stage-desc">Instruction Fetch</span>
+                        </div>
+                        <div id="stage-IF" class="stage-content">
+                            <div class="empty-state">Empty</div>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-arrow">→</div>
+
+                    <div class="pipeline-stage" data-stage="ID">
+                        <div class="stage-header">
+                            <span class="stage-name">ID</span>
+                            <span class="stage-desc">Instruction Decode</span>
+                        </div>
+                        <div id="stage-ID" class="stage-content">
+                            <div class="empty-state">Empty</div>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-arrow">→</div>
+
+                    <div class="pipeline-stage" data-stage="EX">
+                        <div class="stage-header">
+                            <span class="stage-name">EX</span>
+                            <span class="stage-desc">Execute</span>
+                        </div>
+                        <div id="stage-EX" class="stage-content">
+                            <div class="empty-state">Empty</div>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-arrow">→</div>
+
+                    <div class="pipeline-stage" data-stage="MEM">
+                        <div class="stage-header">
+                            <span class="stage-name">MEM</span>
+                            <span class="stage-desc">Memory Access</span>
+                        </div>
+                        <div id="stage-MEM" class="stage-content">
+                            <div class="empty-state">Empty</div>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-arrow">→</div>
+
+                    <div class="pipeline-stage" data-stage="WB">
+                        <div class="stage-header">
+                            <span class="stage-name">WB</span>
+                            <span class="stage-desc">Write Back</span>
+                        </div>
+                        <div id="stage-WB" class="stage-content">
+                            <div class="empty-state">Empty</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hazardAlert" class="hazard-alert hidden">
+                    <span class="alert-icon">⚠️</span>
+                    <span id="hazardMessage">Hazard detected</span>
+                </div>
+            </section>
+
+            <!-- Execution Timeline -->
+            <section class="panel timeline-panel">
+                <h2 class="panel-title">Execution Timeline</h2>
+                <div id="timeline" class="timeline-container">
+                    <div class="timeline-empty">Load instructions to see execution timeline</div>
+                </div>
+            </section>
+
+            <!-- Register File -->
+            <section class="panel register-panel">
+                <h2 class="panel-title">Register File</h2>
+                <div id="registers" class="register-grid"></div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Computer Architecture & Organization Course Project</p>
+            <p class="footer-note">Simulates a 5-stage RISC pipeline with hazard detection and data forwarding</p>
+        </footer>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📚 RISC Pipeline Simulator - Help Guide</h2>
+                <button id="closeModal" class="close-btn">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <section class="help-section">
+                    <h3>🎯 Supported Instructions</h3>
+                    
+                    <div class="instruction-category">
+                        <h4>R-Type (Register-Register Operations)</h4>
+                        <div class="instruction-list">
+                            <div class="instruction-item">
+                                <code>ADD Rd, Rs1, Rs2</code>
+                                <span class="instruction-desc">Rd = Rs1 + Rs2</span>
+                            </div>
+                            <div class="instruction-item">
+                                <code>SUB Rd, Rs1, Rs2</code>
+                                <span class="instruction-desc">Rd = Rs1 - Rs2</span>
+                            </div>
+                            <div class="instruction-item">
+                                <code>AND Rd, Rs1, Rs2</code>
+                                <span class="instruction-desc">Rd = Rs1 & Rs2 (Bitwise AND)</span>
+                            </div>
+                            <div class="instruction-item">
+                                <code>OR Rd, Rs1, Rs2</code>
+                                <span class="instruction-desc">Rd = Rs1 | Rs2 (Bitwise OR)</span>
+                            </div>
+                            <div class="instruction-item">
+                                <code>XOR Rd, Rs1, Rs2</code>
+                                <span class="instruction-desc">Rd = Rs1 ^ Rs2 (Bitwise XOR)</span>
+                            </div>
+                            <div class="instruction-item">
+                                <code>SLT Rd, Rs1, Rs2</code>
+                                <span class="instruction-desc">Rd = (Rs1 < Rs2) ? 1 : 0 (Set if Less Than)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="instruction-category">
+                        <h4>I-Type (Immediate Operations)</h4>
+                        <div class="instruction-list">
+                            <div class="instruction-item">
+                                <code>ADDI Rd, Rs1, Immediate</code>
+                                <span class="instruction-desc">Rd = Rs1 + Immediate value</span>
+                            </div>
+                            <div class="instruction-item">
+                                <code>LW Rd, Offset(Rs)</code>
+                                <span class="instruction-desc">Load Word: Rd = Memory[Rs + Offset]</span>
+                            </div>
+                            <div class="instruction-item">
+                                <code>SW Rs, Offset(Rd)</code>
+                                <span class="instruction-desc">Store Word: Memory[Rd + Offset] = Rs</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="instruction-category">
+                        <h4>Branch Instructions</h4>
+                        <div class="instruction-list">
+                            <div class="instruction-item">
+                                <code>BEQ Rs1, Rs2, Label</code>
+                                <span class="instruction-desc">Branch if Equal: Jump if Rs1 == Rs2</span>
+                            </div>
+                            <div class="instruction-item">
+                                <code>BNE Rs1, Rs2, Label</code>
+                                <span class="instruction-desc">Branch if Not Equal: Jump if Rs1 != Rs2</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="help-section">
+                    <h3>📝 Example Programs</h3>
+                    
+                    <div class="example-program">
+                        <h4>Simple Arithmetic</h4>
+                        <pre><code>ADD R1, R2, R3
+SUB R4, R5, R6
+AND R7, R1, R4
+OR R8, R7, R5</code></pre>
+                    </div>
+
+                    <div class="example-program">
+                        <h4>With Data Hazard</h4>
+                        <pre><code>ADD R1, R2, R3
+SUB R4, R1, R5    # RAW hazard on R1
+AND R6, R4, R7    # RAW hazard on R4</code></pre>
+                    </div>
+
+                    <div class="example-program">
+                        <h4>Load-Use Hazard</h4>
+                        <pre><code>LW R1, 0(R2)
+ADD R3, R1, R4    # Load-use hazard - requires stall
+SUB R5, R3, R6</code></pre>
+                    </div>
+
+                    <div class="example-program">
+                        <h4>Mixed Operations</h4>
+                        <pre><code>ADDI R1, R0, 10
+ADD R2, R1, R3
+LW R4, 0(R2)
+SW R4, 4(R5)
+BEQ R1, R2, 8</code></pre>
+                    </div>
+                </section>
+
+                <section class="help-section">
+                    <h3>🎮 How to Use</h3>
+                    <ol class="usage-steps">
+                        <li><strong>Enter Instructions:</strong> Type RISC assembly instructions in the text area (one per line)</li>
+                        <li><strong>Load Program:</strong> Click the "Load Instructions" button to parse your code</li>
+                        <li><strong>Step Through:</strong> Use "Step" button to execute one clock cycle at a time</li>
+                        <li><strong>Run Automatically:</strong> Click "Run" to execute all cycles with animation</li>
+                        <li><strong>Reset:</strong> Clear the pipeline and start over with "Reset" button</li>
+                    </ol>
+                </section>
+
+                <section class="help-section">
+                    <h3>🔍 Understanding the Display</h3>
+                    
+                    <div class="display-info">
+                        <h4>Pipeline Stages</h4>
+                        <ul>
+                            <li><span class="stage-label if">IF</span> - Instruction Fetch: Reading instruction from memory</li>
+                            <li><span class="stage-label id">ID</span> - Instruction Decode: Decoding and reading registers</li>
+                            <li><span class="stage-label ex">EX</span> - Execute: Performing ALU operations</li>
+                            <li><span class="stage-label mem">MEM</span> - Memory Access: Reading/Writing memory</li>
+                            <li><span class="stage-label wb">WB</span> - Write Back: Writing results to registers</li>
+                        </ul>
+                    </div>
+
+                    <div class="display-info">
+                        <h4>Performance Metrics</h4>
+                        <ul>
+                            <li><strong>Cycle:</strong> Current clock cycle number</li>
+                            <li><strong>Instructions:</strong> Total instructions loaded</li>
+                            <li><strong>Stalls:</strong> Number of pipeline bubbles due to hazards</li>
+                            <li><strong>CPI:</strong> Cycles Per Instruction (lower is better, ideal = 1.0)</li>
+                        </ul>
+                    </div>
+
+                    <div class="display-info">
+                        <h4>Hazard Detection</h4>
+                        <p>When a data hazard is detected, you'll see:</p>
+                        <ul>
+                            <li>⚠️ Warning alert below the pipeline</li>
+                            <li>Stalled stage highlighted in yellow/orange</li>
+                            <li>"STALL" entries in the execution timeline</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="help-section">
+                    <h3>💡 Tips & Notes</h3>
+                    <ul class="tips-list">
+                        <li>Register names: Use R0-R31 for RISC registers</li>
+                        <li>Case insensitive: ADD, add, Add all work the same</li>
+                        <li>Commas optional: Both "ADD R1, R2, R3" and "ADD R1 R2 R3" are valid</li>
+                        <li>Comments: Lines starting with # are treated as instructions (no comment support yet)</li>
+                        <li>Data forwarding: Most hazards are resolved automatically through forwarding</li>
+                        <li>Load-use hazards: Always require a 1-cycle stall (data not ready in time)</li>
+                    </ul>
+                </section>
+
+                <section class="help-section">
+                    <h3>🐛 Troubleshooting</h3>
+                    <ul class="tips-list">
+                        <li><strong>Instructions not loading?</strong> Check syntax - ensure register names are correct</li>
+                        <li><strong>Unexpected behavior?</strong> Try resetting and reloading your program</li>
+                        <li><strong>Timeline not showing?</strong> Make sure you've loaded instructions first</li>
+                        <li><strong>Registers not updating?</strong> This is a simulation - values are randomized for demonstration</li>
+                    </ul>
+                </section>
+            </div>
+
+            <div class="modal-footer">
+                <button id="closeModalBtn" class="btn btn-primary">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
